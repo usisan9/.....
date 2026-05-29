@@ -1,0 +1,2 @@
+放置 UI 素材
+- health_bar.png / button.png / icon.png

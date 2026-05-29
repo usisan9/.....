@@ -1,0 +1,3 @@
+放置远景/天空背景图 (parallax backgrounds)
+- bg_layer0.png (天空) / bg_layer1.png (远景建筑)
+建议尺寸：1024x640

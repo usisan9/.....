@@ -1,0 +1,3 @@
+放置敌人精灵图 (enemy sprites)
+- bat.png / skeleton.png / boss.png
+建议尺寸：64x64 每帧，精灵表格式

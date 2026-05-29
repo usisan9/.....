@@ -1,0 +1,3 @@
+放置角色精灵图 (player sprites)
+- idle.png / walk.png / jump.png / attack.png
+建议尺寸：64x64 每帧，精灵表格式

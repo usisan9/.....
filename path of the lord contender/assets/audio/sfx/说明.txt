@@ -1,0 +1,3 @@
+放置音效 (SFX)
+- attack.wav / jump.wav / hurt.wav / enemy_death.wav / skill.wav / level_complete.wav
+格式：wav 或 mp3

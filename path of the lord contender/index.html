@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Path of the Lord Contender</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="image-cache" style="position:fixed;bottom:0;left:0;height:34px;z-index:9999;background:#111;display:flex;align-items:center;padding:0 4px;gap:2px;">
+        <img id="img-bossP1Idle" src="assets/images/enemies/一阶段.gif" style="height:30px;">
+        <img id="img-bossP1Attack" src="assets/images/enemies/一阶段攻击.gif" style="height:30px;">
+        <img id="img-bossP2Idle" src="assets/images/enemies/二阶段 (2).gif" style="height:30px;">
+        <img id="img-bossP2Death" src="assets/images/enemies/二阶段死亡.gif" style="height:30px;">
+        <img id="img-bat" src="assets/images/enemies/蝙蝠.gif" style="height:16px;">
+        <img id="img-kitten" src="assets/images/enemies/小耄耋.gif" style="height:30px;">
+    </div>
+    <div id="game-container">
+        <!-- 背景画布（粒子/氛围） -->
+        <canvas id="bgCanvas"></canvas>
+
+        <!-- ========== 标题主界面 ========== -->
+        <div id="title-screen" class="fullscreen-panel">
+            <div class="title-wrapper">
+                <h1 class="game-title">
+                    <span class="title-line">PATH OF THE</span>
+                    <span class="title-line accent">LORD CONTENDER</span>
+                </h1>
+                <div class="title-ornament"></div>
+            </div>
+            <nav class="menu-nav">
+                <button class="menu-btn" data-action="new-game" data-index="0">新 游 戏</button>
+                <button class="menu-btn" data-action="continue" data-index="1">继 续 游 戏</button>
+                <button class="menu-btn" data-action="settings" data-index="2">游 戏 设 置</button>
+                <button class="menu-btn" data-action="quit" data-index="3">结 束 游 戏</button>
+            </nav>
+            <p class="nav-hint">↑↓ 切换选项 &nbsp; 空格 确认</p>
+            <p class="version-text">ver 0.1.0</p>
+        </div>
+
+        <!-- ========== 设置面板 ========== -->
+        <div id="settings-panel" class="fullscreen-panel hidden">
+            <h2 class="panel-title">游戏设置</h2>
+
+            <div class="settings-section">
+                <h3>游戏难度</h3>
+                <div class="difficulty-selector">
+                    <button class="diff-btn" data-difficulty="easy">简单</button>
+                    <button class="diff-btn active" data-difficulty="normal">普通</button>
+                    <button class="diff-btn" data-difficulty="hard">困难</button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>操作按键</h3>
+                <div class="keybind-list">
+                    <div class="keybind-row">
+                        <span class="keybind-label">向左移动</span>
+                        <span class="keybind-key" data-action="left">A</span>
+                        <button class="keybind-rebind" data-action="left">修改</button>
+                    </div>
+                    <div class="keybind-row">
+                        <span class="keybind-label">向右移动</span>
+                        <span class="keybind-key" data-action="right">D</span>
+                        <button class="keybind-rebind" data-action="right">修改</button>
+                    </div>
+                    <div class="keybind-row">
+                        <span class="keybind-label">攻击</span>
+                        <span class="keybind-key" data-action="attack">J</span>
+                        <button class="keybind-rebind" data-action="attack">修改</button>
+                    </div>
+                    <div class="keybind-row">
+                        <span class="keybind-label">跳跃</span>
+                        <span class="keybind-key" data-action="jump">K</span>
+                        <button class="keybind-rebind" data-action="jump">修改</button>
+                    </div>
+                    <div class="keybind-row">
+                        <span class="keybind-label">冲刺</span>
+                        <span class="keybind-key" data-action="dash">L</span>
+                        <button class="keybind-rebind" data-action="dash">修改</button>
+                    </div>
+                    <div class="keybind-row">
+                        <span class="keybind-label">远程攻击</span>
+                        <span class="keybind-key" data-action="ranged">U</span>
+                        <button class="keybind-rebind" data-action="ranged">修改</button>
+                    </div>
+                    <div class="keybind-row">
+                        <span class="keybind-label">大招</span>
+                        <span class="keybind-key" data-action="ultimate">I</span>
+                        <button class="keybind-rebind" data-action="ultimate">修改</button>
+                    </div>
+                    <div class="keybind-row">
+                        <span class="keybind-label">开门</span>
+                        <span class="keybind-key" data-action="open">W</span>
+                        <button class="keybind-rebind" data-action="open">修改</button>
+                    </div>
+                    <div class="keybind-row">
+                        <span class="keybind-label">存档</span>
+                        <span class="keybind-key" data-action="save">S</span>
+                        <button class="keybind-rebind" data-action="save">修改</button>
+                    </div>
+                    <div class="keybind-row">
+                        <span class="keybind-label">治疗</span>
+                        <span class="keybind-key" data-action="heal">O</span>
+                        <button class="keybind-rebind" data-action="heal">修改</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>音频</h3>
+                <div class="audio-controls">
+                    <label class="audio-label">
+                        <span>背景音乐</span>
+                        <input type="range" id="bgm-volume" min="0" max="100" value="60">
+                        <span class="volume-val">60%</span>
+                    </label>
+                    <label class="audio-label">
+                        <span>音效</span>
+                        <input type="range" id="sfx-volume" min="0" max="100" value="80">
+                        <span class="volume-val">80%</span>
+                    </label>
+                </div>
+            </div>
+
+            <button class="menu-btn back-btn" data-action="back-to-title">返回主菜单</button>
+        </div>
+
+        <!-- ========== 键位修改覆盖层 ========== -->
+        <div id="rebind-overlay" class="fullscreen-panel hidden">
+            <div class="rebind-box">
+                <p>请按下新的按键...</p>
+                <p id="rebind-action-name"></p>
+                <button class="menu-btn small" data-action="cancel-rebind">取消</button>
+            </div>
+        </div>
+
+        <!-- ========== 游戏内 UI（隐藏） ========== -->
+        <div id="game-ui" class="hidden">
+            <!-- 左上角头像框 -->
+            <div id="avatar-frame">
+                <img id="avatar-img" src="assets/images/ui/f924ae2b97588661f7b700a59a7a496.jpg" alt="avatar">
+            </div>
+            <!-- 状态条 -->
+            <div id="status-bars">
+                <div class="status-row">
+                    <span class="status-label">生命值</span>
+                    <div class="status-bar-bg">
+                        <div class="status-bar-fill hp-fill"></div>
+                    </div>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">魔力值</span>
+                    <div class="status-bar-bg">
+                        <div class="status-bar-fill mp-fill"></div>
+                    </div>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">能量值</span>
+                    <div class="status-bar-bg">
+                        <div class="status-bar-fill en-fill"></div>
+                    </div>
+                </div>
+                <div class="status-row">
+                    <span class="status-label">精力值</span>
+                    <div class="status-bar-bg">
+                        <div class="status-bar-fill st-fill"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- 技能指示 -->
+            <div id="skill-indicators">
+                <div class="skill-slot" id="skill-dash">冲刺</div>
+                <div class="skill-slot" id="skill-ranged">远程</div>
+                <div class="skill-slot" id="skill-ultimate">大招</div>
+            </div>
+            <div id="score-display">分数: 0</div>
+            <!-- Boss 血条 -->
+            <div id="boss-hp-bar" class="hidden">
+                <span id="boss-name-label">BOSS NAME</span>
+                <div id="boss-hp-bg">
+                    <div id="boss-hp-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 游戏内画布（隐藏） ========== -->
+        <canvas id="gameCanvas" class="hidden"></canvas>
+        <div id="sprite-layer" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;" class="hidden"></div>
+
+        <!-- ========== 暂停覆盖 ========== -->
+        <div id="pause-overlay" class="fullscreen-panel hidden">
+            <h2 class="panel-title">暂停</h2>
+            <button class="menu-btn" data-action="resume">继续游戏</button>
+            <button class="menu-btn" data-action="title-settings">设置</button>
+            <button class="menu-btn" data-action="back-to-title">返回主菜单</button>
+        </div>
+
+        <!-- ========== 死亡画面 ========== -->
+        <div id="death-screen" class="fullscreen-panel hidden">
+            <div class="death-bg">
+                <h1 class="death-title">YOU DIED</h1>
+            </div>
+            <p class="death-hint">按 空格 继续游戏</p>
+        </div>
+
+        <!-- ========== 游戏结束（通关）覆盖 ========== -->
+        <div id="gameover-overlay" class="fullscreen-panel hidden">
+            <h2 class="panel-title" id="gameover-title">恭喜通关！</h2>
+            <p id="final-score"></p>
+            <button class="menu-btn" data-action="retry">再来一次</button>
+            <button class="menu-btn" data-action="back-to-title">返回主菜单</button>
+        </div>
+
+        <!-- ========== 制作人员名单 ========== -->
+        <div id="credits-overlay" class="fullscreen-panel hidden">
+            <div class="credits-container">
+                <div class="credits-rolling" id="credits-rolling"></div>
+            </div>
+            <p class="credits-hint">按任意键返回标题界面</p>
+        </div>
+    </div>
+
+    <script src="src/input.js"></script>
+    <script src="src/player.js"></script>
+    <script src="src/enemy.js"></script>
+    <script src="src/boss.js"></script>
+    <script src="src/npc.js"></script>
+    <script src="src/level.js"></script>
+    <script src="src/renderer.js"></script>
+    <script src="src/game.js"></script>
+</body>
+</html>
